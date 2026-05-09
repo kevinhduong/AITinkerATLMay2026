@@ -22,9 +22,9 @@ const splineMono = Spline_Sans_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "AG-UI Canvas | CopilotKit Hackathon Starter",
+  title: "AI Meal Prep | Weekly Meal Planning Assistant",
   description:
-    "Hackathon starter kit: CopilotKit canvas + threads drawer + Deep Agents + Gemini + Notion MCP",
+    "AI-powered weekly meal planning with personalized recipes, nutrition tracking, and budget management.",
 };
 
 export default function RootLayout({

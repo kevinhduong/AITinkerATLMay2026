@@ -26,9 +26,8 @@ import os
 from dotenv import load_dotenv
 
 from src.intelligence_cleanup import wipe_orphan_threads
-from src.lead_store import boot_status as _lead_store_boot_status
-from src.notion_tools import load_notion_tools
-from src.prompts import build_system_prompt
+from src.meal_tools import load_meal_tools
+from src.meal_prompts import build_system_prompt
 from src.runtime import build_graph
 
 
@@ -45,28 +44,6 @@ load_dotenv()
 wipe_orphan_threads()
 
 
-def _format_integration_status() -> str:
-    """Run the boot-time lead-store health check and format a status string.
-
-    Reports whichever store is active — Notion when both NOTION_TOKEN
-    and NOTION_LEADS_DATABASE_ID are set, the bundled local JSON
-    otherwise. Logs a one-liner so `npm run dev` tails show the active
-    source clearly. The returned string is interpolated into the system
-    prompt so the agent can refuse-with-reason when something is off
-    rather than silently returning an empty board.
-    """
-    try:
-        line = _lead_store_boot_status()
-    except Exception as e:  # noqa: BLE001 - never block agent boot on this
-        print(f"[lead_store] FAILED: {e}", flush=True)
-        return f"error: lead_store boot_status raised: {e}"
-
-    print(f"[lead_store] {line}", flush=True)
-    return line
-
-
-# Stub-key warnings for the active runtime live closer to the runtime selector.
-# The Gemini runtimes still warn here so the message is loud at boot.
 _AGENT_RUNTIME = os.getenv("AGENT_RUNTIME", "gemini-flash-deep")
 print(f"[runtime] AGENT_RUNTIME={_AGENT_RUNTIME}", flush=True)
 
@@ -83,11 +60,9 @@ if _AGENT_RUNTIME.startswith("gemini-") and (
     )
 
 
-backend_tools = load_notion_tools()
+backend_tools = load_meal_tools()
 
-
-_integration_status = _format_integration_status()
-SYSTEM_PROMPT = build_system_prompt(_integration_status)
+SYSTEM_PROMPT = build_system_prompt("source=generated")
 
 
 _use_noop = (
